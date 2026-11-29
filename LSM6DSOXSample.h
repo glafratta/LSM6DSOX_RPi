@@ -1,115 +1,160 @@
 #ifndef LSM6DSOX_SAMPLE
 #define LSM6DSOX_SAMPLE
+#include <cstdint>
 #include <stdlib.h>
+#include <string>
+#include "LSM6DSOX_Registers.h"
 
-struct RawData{
-    int16_t x=0;
-    int16_t y=0;
-    int16_t z=0;
+/**
+ * @brief Data returned form the LSM.
+ */
+struct RawData
+{
+    int16_t x = 0;
+    int16_t y = 0;
+    int16_t z = 0;
 };
 
-
-
-struct LSM6DSOXSample{
+/**
+ * @brief Sample returned by the callback.
+ */
+struct LSM6DSOXSample
+{
     /**
-    * Acceleration on x axis (m^2/s)
+    * @brief Acceleration on x axis (m^2/s)
     */
-    float ax=0;
-        /**
-    * Acceleration on y axis (m^2/s)
-    */
-    float ay=0;
+    float ax = 0;
     /**
-    * Acceleration on z axis (m^2/s)
+    * @brief Acceleration on y axis (m^2/s)
     */
-    float az=0;
-        /**
-    * Rotation on x axis (deg/s)
-    */
-    float gx=0;
-    
+    float ay = 0;
     /**
-    * Rotation on y axis (deg/s)
+    * @brief Acceleration on z axis (m^2/s)
     */
-    float gy=0;
-    
+    float az = 0;
     /**
-    * Rotation on z axis (deg/s)
+    * @brief Rotation on x axis (rad/s)
     */
-    float gz=0;
+    float gx = 0;
 
-    float temperature=0;
+    /**
+    * @brief Rotation on y axis (rad/s)
+    */
+    float gy = 0;
 
+    /**
+    * @brief Rotation on z axis (rad/s)
+    */
+    float gz = 0;
+
+    /**
+    * @brief Temperature in C celsius.
+    */
+    float temperature = 0;
+
+    /**
+     * @brief If the sample is valid.
+     */
+    bool valid = true;
 };
 
-struct XLSettings{
+/**
+ * @brief Settings for the LSM6DSOX.
+ * These settings should work out of the box on a RPI5.
+ */
+struct LSMSettings
+{
+    /**
+     * @brief Default path of the I2C bus.
+     */
+    std::string device = "/dev/i2c-1";
+
+    /**
+     * @brief Default address on the I2C bus.
+     */
+    uint8_t address = LSM6DSOX_ADDRESS;
+
+    /**
+     * @brief Default GPIO which receives the data ready signal.
+     */
+    unsigned int LMS6DSOX_DRDY_GPIO
+        = 17; // RPi physical pin 15, connected to data ready pin on LSM
+
+    /**
+     * @brief Default GPIO chip path which receives the data ready signal.
+     */
+    std::string DRDY_CHIP = "/dev/gpiochip0";
+
     /**
     * @brief Linear acceleration sensitivity
     */
-    enum XL_SCALE{
-        XL_2G=2, 
-        XL_4G=4, 
-        XL_8G=8, 
-        XL_16G=16
+    enum XL_SCALE
+    {
+        XL_2G = 2,
+        XL_4G = 4,
+        XL_8G = 8,
+        XL_16G = 16
     };
 
     /**
-    * @brief Linear acceleration output data rate
+    * @brief Possible output data rate (ODR)
     */
-    enum XL_ODR:uint8_t{       //LOW-POWER MODE       HIGH-PERFORMANCE MODE (set via XL_HM_MODE)
-        XL_ODR_1_6=0x0B, //1.6 Hz                     12.5 Hz
-        XL_ODR_12_5=0x01, //12.5                   the rest of the sampling rates are the same
-        XL_ODR_26=0x02, //26 Hz
-        XL_ODR_52=0x03, //52 Hz
-        XL_ODR_104=0x04, //104 Hz
-        XL_ODR_208=0x05, //208 Hz
-        XL_ODR_416=0x06, //416 Hz
-        XL_ODR_833=0x07, //833 Hz
-        XL_ODR_1666=0x08, //1666 Hz
-        XL_ODR_3332=0x09, //3332 Hz
-        XL_ODR_6664=0x0A //6664 Hz
+    enum ODR : uint8_t
+    {
+        ODR_12_5 = 0x01, //12.5
+        ODR_26 = 0x02,   //26 Hz
+        ODR_52 = 0x03,   //52 Hz
+        ODR_104 = 0x04,  //104 Hz
+        ODR_208 = 0x05,  //208 Hz
+        ODR_416 = 0x06,  //416 Hz
+        ODR_833 = 0x07,  //833 Hz
+        ODR_1666 = 0x08, //1666 Hz
+        ODR_3332 = 0x09, //3332 Hz
+        ODR_6664 = 0x0A  //6664 Hz
     };
 
-    enum XL_POWER_MODES{
-        XL_POWER_DOWN, XL_ULTRALOW, XL_LOW, XL_NORMAL, XL_HIGH_PERF 
-    };
-
-    XL_ODR samplingRate=XL_ODR_52;
-    XL_SCALE scale=XL_2G;
-
-};
-
-struct GyroSettings{
     /**
-    *@brief Angular rate sensitivity
+    * @brief Requested output data rate also called Sampling rate!
     */
-    enum GYRO_SCALE{
-        GYRO_125_DPS=125, 
-        GYRO_250_DPS=250, 
-        GYRO_500_DPS=500, 
-        GYRO_1000_DPS=1000, 
-        GYRO_2000_DPS=2000 
+    ODR samplingRate = ODR_52;
+
+    XL_SCALE xl_scale = XL_2G;
+
+    /**
+    * @brief Angular rate sensitivity
+    */
+    enum GYRO_SCALE
+    {
+        GYRO_125_DPS = 125,
+        GYRO_250_DPS = 250,
+        GYRO_500_DPS = 500,
+        GYRO_1000_DPS = 1000,
+        GYRO_2000_DPS = 2000
     };
 
-        /**
-    * @brief Angular rate output data rate
-    */
-    enum GYRO_ODR{ //remember to set this :uint8_t
-        GYRO_ODR_12_5=0x01, //12.5
-        GYRO_ODR_26=0x02, //26 Hz
-        GYRO_ODR_52=0x03, //52 Hz
-        GYRO_ODR_104=0x04, //104 Hz
-        GYRO_ODR_208=0x05, //208 Hz
-        GYRO_ODR_416=0x06, //416 Hz
-        GYRO_ODR_833=0x07, //833 Hz
-        GYRO_ODR_1666=0x8, //1666 Hz
-        GYRO_ODR_3332=0x09, //3332 Hz
-        GYRO_ODR_6664=0x0A //6664 Hz
-    };
+    /**
+     * @brief Default full scale of the Gyro.
+     */
+    GYRO_SCALE gyro_scale = GYRO_250_DPS;
 
-    GYRO_ODR samplingRate=GYRO_ODR_52;
-    GYRO_SCALE scale=GYRO_125_DPS;
+    /**
+     * @brief If self calibration of the gyro.
+     * The gyro has an offset. If the sensor is not rotating at startup
+     * then do a self calibration here. It measures for one sec and then
+     * averages over these readings. It also acts as a self test.
+     * If no readings are available during self test it will trigger an exception.
+     */
+    bool gyroCalibration = true;
+
+    // Not used so far.
+    enum XL_POWER_MODES
+    {
+        XL_POWER_DOWN,
+        XL_ULTRALOW,
+        XL_LOW,
+        XL_NORMAL,
+        XL_HIGH_PERF
+    };
 };
-
 
 #endif
